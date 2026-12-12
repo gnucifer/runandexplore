@@ -48,9 +48,20 @@ def fetch(url, **kwargs):
             raise Unavailable(
                 "No connected pedestrian route found. Try points closer to a street."
             )
-        r.raise_for_status()
+        if r.status_code in (502, 503, 504):
+            raise Unavailable(
+                f"Provider temporarily unavailable (HTTP {r.status_code}). Try again later."
+            )
+        if not 200 <= r.status_code < 300:
+            raise Unavailable(f"Provider rejected the request (HTTP {r.status_code}).")
         return r.json()
-    except (requests.RequestException, ValueError):
+    except requests.Timeout:
+        raise Unavailable("Provider request timed out. Try again later.") from None
+    except requests.ConnectionError:
+        raise Unavailable("Could not connect to the configured provider.") from None
+    except ValueError:
+        raise Unavailable("Provider returned an unreadable response.") from None
+    except requests.RequestException:
         raise Unavailable(
             "The map provider could not complete this request. Try again later."
         ) from None

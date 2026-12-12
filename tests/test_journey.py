@@ -44,7 +44,7 @@ def router(url, json):
 
 
 def overpass(url, data):
-    if "around:1000," in data["data"]:
+    if "public_bath" in data["data"]:
         item = {
             "type": "way",
             "id": 2,
@@ -121,14 +121,16 @@ class Journey(unittest.TestCase):
         }
         self.search.side_effect = [
             providers.Unavailable("Overpass busy"),
-            overpass("", {"data": "around:1000,"}),
+            overpass("", {"data": "public_bath"}),
         ]
         data = self.post("discover", **args).json
+        self.assertEqual(data["status"], {"places": "failed", "baths": "complete"})
         self.assertTrue(data["baths"])
         self.assertTrue(data["warnings"])
         self.search.side_effect = lambda *a, **kw: {"elements": [], "remark": "Timeout"}
         with patch.dict(os.environ, MAX_API_REQUESTS_PER_SEARCH="1"):
             data = self.post("discover", **args).json
+            self.assertEqual(data["status"], {"places": "partial", "baths": "skipped"})
             self.assertEqual(data["requests"], 1)
             self.assertEqual(len(data["warnings"]), 2)
         self.assertEqual(
@@ -151,6 +153,18 @@ class Journey(unittest.TestCase):
         ).json
         self.assertEqual([p["id"] for p in data["places"]], ["node/1"])
         self.assertIn("capped", data["warnings"][0])
+
+    def test_bath_search_filters_rectangle_corners(self):
+        def reply(url, data):
+            self.assertNotIn("around:", data["data"])
+            return {"elements": [
+                {"type": "node", "id": i, "lat": lat, "lon": lon,
+                 "tags": {"amenity": "shower"}}
+                for i, (lat, lon) in enumerate([(35.008,139.029), B])
+            ]}
+        self.search.side_effect = reply
+        data = self.post("discover", line=[A,B], end=B, categories=[], width=300, radius=1000).json
+        self.assertEqual([p["id"] for p in data["baths"]], ["node/1"])
 
     def test_validation(self):
         for pts in [[], [A, [91, 0]], [A, [True, 10]], [A, [36, 140]]]:
@@ -176,6 +190,14 @@ class Journey(unittest.TestCase):
         self.assertEqual(simplified[-1], dense[-1])
         self.assertTrue(all(geo.locate(p, simplified)[0] <= 45 for p in dense))
         self.assertEqual(geo.decode("_izlhA~rlgdF"), [(38.5, -120.2)])
+
+    def test_overloaded_discovery(self):
+        with patch("journal.providers.requests.request", return_value=Mock(status_code=502)):
+            self.search.side_effect = lambda *a, **kw: providers.fetch("https://overload.test", **kw)
+            data = self.post("discover", line=[A, B], end=B, categories=["Shrines"],
+                             width=500, radius=1000).json
+        self.assertEqual(data["status"], {"places": "failed", "baths": "failed"})
+        self.assertTrue(all("HTTP 502" in note for note in data["warnings"]))
 
     def test_rate_limit(self):
         response = Mock(status_code=429, headers={"Retry-After": "60"})

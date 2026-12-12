@@ -324,6 +324,26 @@ button:hover {
 .primary span {
   margin-left: auto;
 }
+#discoverLabel {
+  margin-left: 0;
+}
+#discover[aria-busy="true"] {
+  opacity: 1;
+  cursor: progress;
+}
+#discover[aria-busy="true"] .search-icon {
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  color: transparent;
+  border: 2px solid #aebea8;
+  border-top-color: #fff8e6;
+  border-radius: 50%;
+  animation: search-spin 0.9s linear infinite;
+}
+@keyframes search-spin {
+  to { transform: rotate(1turn); }
+}
 #plan,
 #discover {
   width: 100%;

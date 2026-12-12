@@ -4,7 +4,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
-from threading import Thread
+from threading import Event, Thread
 from unittest.mock import patch
 from xml.etree import ElementTree
 
@@ -12,11 +12,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
-from test_journey import app, overpass, router
+from test_journey import app, overpass, providers, router
 from werkzeug.serving import make_server
 
 
 def main():
+    release_search = Event()
+
+    def delayed_overpass(*args, **kwargs):
+        assert release_search.wait(10), "Browser did not release the discovery request"
+        return overpass(*args, **kwargs)
+
     with (
         tempfile.TemporaryDirectory() as tmp,
         patch.dict(
@@ -25,7 +31,7 @@ def main():
             TILE_URL="/static/miso.svg?tile={x}-{y}-{z}",
         ),
         patch("journal.routing.fetch", side_effect=router) as routing,
-        patch("journal.discovery.fetch", side_effect=overpass),
+        patch("journal.discovery.fetch", side_effect=delayed_overpass) as discovery,
     ):
         server = make_server("127.0.0.1", 0, app, threaded=True)
         Thread(target=server.serve_forever, daemon=True).start()
@@ -86,8 +92,33 @@ def main():
             get("end").send_keys("35,139.02")
             click("plan")
             status("Route planned")
+            discovery.side_effect = providers.Unavailable("Provider temporarily unavailable (HTTP 502).")
             click("discover")
+            status("Discovery unavailable")
+            assert "failed" in get("places").text and "failed" in get("baths").text
+            assert "HTTP 502" in get("coverage").text
+            discovery.side_effect = delayed_overpass
+            click("discover")
+            try:
+                assert not get("discover").is_enabled()
+                assert get("discover").get_attribute("aria-busy") == "true"
+                assert "Searching" in get("discover").text
+                assert not browser.execute_script("return document.getElementById('map').inert")
+                assert browser.execute_script(
+                    "return getComputedStyle(document.querySelector('#discover .search-icon')).animationName"
+                ) == "none"
+            finally:
+                release_search.set()
             status("Search finished")
+            assert get("discover").is_enabled()
+            assert "Find places & baths" in get("discover").text
+            browser.execute_script("document.getElementById('radius').value = '0'")
+            click("discover")
+            wait.until(lambda _: "Search failed" in get("coverage").text)
+            assert get("discover").is_enabled()
+            assert get("discover").get_attribute("aria-busy") is None
+            browser.execute_script("document.getElementById('radius').value = '1000'")
+
             get("baths").find_element(
                 "xpath", ".//button[text()='Choose bath']"
             ).click()

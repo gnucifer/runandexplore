@@ -4,9 +4,38 @@ A private, mobile-friendly running journal for planning a pedestrian route, disc
 
 ## Start with Docker
 
-1. Copy the configuration with `cp .env.example .env`. Set `VALHALLA_BASE_URL` to a permitted routing endpoint and `PROVIDER_ID` to an identifying application name and operator contact. Put your accommodation address in `DEFAULT_START_ADDRESS` locally.
-2. Run `docker compose up --build -d`. Check `curl --fail http://127.0.0.1:8000/health`. The app and assets use the root URL path.
-3. Forward your HTTPS reverse proxy to `127.0.0.1:8000`. Require HTTP Basic Authentication for all paths. Keep coordinates and request bodies out of proxy logs. Browser location access requires HTTPS or localhost.
+From a Git checkout on the server, run:
+
+```sh
+./setup.sh
+```
+
+This creates a private `.env` from the example if needed, builds the journal, starts Overpass and waits for both services to be healthy. The first Overpass startup downloads Geofabrik’s Kantō PBF snapshot, converts it and builds its search database in a persistent Docker volume. Follow the first import in another terminal with `docker compose logs -f overpass`. The finished Kantō indexes are estimated at roughly 15 GB from the measured Tokyo import. Peak disk use during conversion and indexing has not been measured. Check free space on the filesystem that holds Docker volumes before importing. Import time depends on CPU and disk speed. [Kantō download and coverage boundary](https://download.geofabrik.de/asia/japan/kanto.html) · [Overpass Docker image](https://github.com/wiktorn/Overpass-API)
+
+For subsequent deployments, run:
+
+```sh
+./deploy.sh
+```
+
+This fast-forwards the current Git branch from its configured upstream, then runs the same setup. Compose rebuilds the journal image and recreates changed services. The Overpass image is pinned by digest and the completed database survives container recreation. Keep using the same checkout directory or set a stable `COMPOSE_PROJECT_NAME`. Avoid `docker compose down -v`, which removes the snapshot.
+
+Set `VALHALLA_BASE_URL` to a permitted routing endpoint and `PROVIDER_ID` to an identifying application name and operator contact in `.env`. Put your accommodation address in `DEFAULT_START_ADDRESS` locally. Rerun `./setup.sh` after changing environment settings. Check the journal with `curl --fail http://127.0.0.1:8000/health`. Forward the authenticated HTTPS reverse proxy to that loopback address, serving the app at the root URL path. Keep coordinates and request bodies out of proxy logs.
+
+### Snapshot coverage and refresh
+
+Kantō, including Tokyo, is the default coverage area. To upgrade a server previously configured for Tokyo, set both lines below in its existing `.env`, then run `./deploy.sh`. Pick an unused volume name for this first import. Ordinary redeployments reuse it.
+
+```dotenv
+OVERPASS_EXTRACT_URL=https://download.geofabrik.de/asia/japan/kanto-latest.osm.pbf
+OVERPASS_VOLUME=run-explore-kanto
+```
+
+Routes outside the imported region can have empty or incomplete discovery results. This snapshot supplies discovery only. Routing, geocoding and map tiles use their configured providers. [Kantō extract](https://download.geofabrik.de/asia/japan/kanto.html)
+
+For a fresh snapshot before a trip, set a **new, unused** volume name in `.env`, for example `OVERPASS_VOLUME=run-explore-kanto-january`, then rerun `./setup.sh`. The new volume gets a fresh import. Changing the download URL alone reuses a completed database. Keep the previous volume until you verify the new one. To roll back, restore the previous volume setting and rerun setup. If an import is interrupted, check the service logs and disk space; a fresh volume lets you restart cleanly. The server uses a static snapshot without replication.
+
+Compose sends discovery to `http://overpass/api/interpreter` on its own network, even with an older `.env` that points Flask at a public instance. To run Flask in your host virtual environment with the same database, start just `docker compose up -d --wait overpass` and set `OVERPASS_BASE_URL=http://127.0.0.1:12345/api/interpreter` in `.env`. Only the host loopback interface exposes Overpass.
 
 The example routing endpoint is the low-volume FOSSGIS demonstration service. Review its fair-use rules and maintainer notification request before publishing an application that uses it. For sustained use, choose a hosted service whose terms cover your usage, or build regional Valhalla tiles from a current OSM extract, add elevation data if wanted, and point the app at that Valhalla service. The base URL is the service root, without `/route`. [Valhalla hosting notes](https://github.com/valhalla/valhalla#demo-server) · [Regional tile setup](https://valhalla.github.io/valhalla/building/)
 
@@ -38,6 +67,6 @@ python -m unittest discover -s tests -v
 VALHALLA_BASE_URL=https://valhalla1.openstreetmap.de flask --app app run
 ```
 
-Local Flask and Gunicorn read process environment variables. Compose loads the local env file. Run `npm ci && npm run build` after changing the Tailwind/DaisyUI theme or template utility classes. Compiled CSS and Leaflet are included for Python-only deployment.
+The Flask CLI and Compose load the local `.env` file. When running Gunicorn directly, supply configuration through the process environment. Run `npm ci && npm run build` after changing the Tailwind/DaisyUI theme or template utility classes. Compiled CSS and Leaflet are included for Python-only deployment.
 
 The optional browser smoke test uses Chromium, matching chromedriver at `/usr/bin/chromedriver` and Selenium (`pip install selenium`). Run `python tests/browser_smoke.py`. It serves local fixture tiles, mocks providers and verifies the mobile itinerary, failed recalculation, GPX, detour budget and reduced motion.

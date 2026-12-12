@@ -148,6 +148,7 @@ def discover():
     if term is None or not re.fullmatch(r"[\w -]{0,40}", term):
         raise ValueError("Use up to 40 letters, numbers, spaces or hyphens for a name.")
     result = {"places": [], "baths": [], "warnings": [], "requests": 0}
+    result["status"] = {"places": "skipped", "baths": "skipped"}
     for key, groups, metres in [
         ("places", cats, width),
         ("baths", [discovery.BATH], radius),
@@ -168,7 +169,9 @@ def discover():
                 key == "baths",
                 term if key == "places" else "",
             )
-            result["warnings"].extend(notes)
+            result["status"][key] = "partial" if notes else "complete"
+            result["warnings"].extend(f"{key.capitalize()}: {note}" for note in notes)
         except providers.Unavailable as exc:
+            result["status"][key] = "failed"
             result["warnings"].append(f"{key.capitalize()}: {exc}")
     return jsonify(result)

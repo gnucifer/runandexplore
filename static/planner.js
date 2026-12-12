@@ -22,10 +22,11 @@ async function api(path, body) {
   return data;
 }
 let busy = false;
-async function task(message, action) {
+async function task(message, action, { allowMap = false } = {}) {
   if (busy) return;
   busy = true;
-  const regions = [$("editor"), $("journey"), $("map")];
+  const regions = [$("editor"), $("journey")];
+  if (!allowMap) regions.push($("map"));
   regions.forEach((n) => (n.inert = true));
   say(message);
   try {
@@ -266,8 +267,13 @@ function preset() {
 }
 $("preset").onchange = preset;
 preset();
-$("discover").onclick = () =>
-  task("Searching the route and destination bath area…", async () => {
+async function discover() {
+  const button = $("discover");
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  $("discoverLabel").textContent = "Searching for places & baths…";
+  $("coverage").textContent = "Checking the route and the area around your destination. This may take a moment.";
+  try {
     const data = await api("discover", {
       line: base.line,
       end: endpoints.end.point,
@@ -282,12 +288,26 @@ $("discover").onclick = () =>
     $("results").hidden = false;
     renderResults();
     draw();
+    const unavailable = Object.values(data.status).every((state) => state === "failed" || state === "skipped");
+    if (unavailable) {
+      say("Discovery unavailable. See the provider details under Along the way.", true);
+      return;
+    }
     say(
       data.warnings.length
         ? "Search finished with coverage limits. See the discovery notes."
         : "Search finished. Select any stops you want to visit.",
     );
-  });
+  } catch (error) {
+    $("coverage").textContent = "Search failed. " + error.message;
+    throw error;
+  } finally {
+    button.removeAttribute("aria-busy");
+    $("discoverLabel").textContent = "Find places & baths";
+    syncButtons();
+  }
+}
+$("discover").onclick = () => task("Searching the route and destination bath area…", discover, { allowMap: true });
 for (const n of document.querySelectorAll("#preset,#width,#term,#radius,[name=category]"))
   n.addEventListener("change", () => {
     if (!$("results").hidden)
@@ -389,10 +409,17 @@ function renderResults() {
         return row;
       }),
     );
-    if (!items.length)
-      list.textContent = bathing
-        ? "No mapped bath candidates in this search."
-        : "No matching discoveries in this search.";
+    if (!items.length) {
+      const area = bathing ? "destination bath search" : "route search";
+      const outcome = found.status?.[key];
+      if (outcome === "failed") list.textContent = "The " + area + " failed. Coverage is unknown.";
+      else if (outcome === "skipped") list.textContent = "The " + area + " was skipped.";
+      else if (found[key].length) list.textContent = "No places match your current filter.";
+      else if (outcome === "partial") list.textContent = "No matches in the partial " + area + " results.";
+      else list.textContent = bathing
+        ? "No mapped candidates within the bath radius. You can increase it under Categories & search area."
+        : "No matching discoveries in the route corridor.";
+    }
   }
 }
 $("filter").oninput = renderResults;

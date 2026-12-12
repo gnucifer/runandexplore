@@ -2,6 +2,11 @@ services:
   journal:
     build: .
     env_file: .env
+    environment:
+      OVERPASS_BASE_URL: http://overpass/api/interpreter
+    depends_on:
+      overpass:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8000:8000"
     restart: unless-stopped
@@ -10,3 +15,25 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+
+  overpass:
+    image: wiktorn/overpass-api@sha256:83853869e182d425e40fb36d9bdb807eb343bb53af4fb419c0b790b0c1920846
+    environment:
+      OVERPASS_MODE: init
+      OVERPASS_STOP_AFTER_INIT: "false"
+      OVERPASS_USE_AREAS: "false"
+      OVERPASS_DIFF_URL: ""
+      OVERPASS_PLANET_URL: ${OVERPASS_EXTRACT_URL:-https://download.geofabrik.de/asia/japan/kanto-latest.osm.pbf}
+      OVERPASS_PLANET_PREPROCESS: >-
+        mv /db/planet.osm.bz2 /db/snapshot.osm.pbf &&
+        osmium cat /db/snapshot.osm.pbf -o /db/planet.osm.bz2 &&
+        rm /db/snapshot.osm.pbf
+    volumes:
+      - overpass-db:/db
+    ports:
+      - "127.0.0.1:12345:80"
+    restart: unless-stopped
+
+volumes:
+  overpass-db:
+    name: ${OVERPASS_VOLUME:-${COMPOSE_PROJECT_NAME}_overpass-db}

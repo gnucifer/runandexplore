@@ -1,6 +1,7 @@
 """Fixed tag predicates serve both Overpass queries and local classification."""
 
 import re
+from math import cos, degrees, radians
 
 from . import geo
 from .providers import Unavailable, fetch
@@ -65,8 +66,18 @@ def search(url, line, end, categories, width, baths=False, term=""):
     path = [end] if baths else geo.query_line(line)
     coords = ",".join(f"{n:.6f}" for p in path for n in p)
     area = f"(around:{width if baths else width + 46},{coords})"
+    if baths:
+        # Overpass can use its spatial index for a small rectangle. The final
+        # distance check below still enforces the requested circular radius.
+        lat, lon = end
+        pad = degrees((width + 1) / geo.R)
+        if abs(lat) + pad < 90:
+            lon_pad = pad / cos(radians(abs(lat) + pad))
+            if abs(lon) + lon_pad < 180:
+                area = f"({lat-pad:.6f},{lon-lon_pad:.6f},{lat+pad:.6f},{lon+lon_pad:.6f})"
     rules = [
-        f'nwr["{key}"~"^({pattern})$"]{area};'
+        f'nwr["{key}"="{pattern}"]{area};' if re.fullmatch(r"[a-z_]+", pattern)
+        else f'nwr["{key}"~"^({pattern})$"]{area};'
         for cat in categories
         for key, pattern in TAGS[cat]
     ]
