@@ -1,0 +1,8 @@
+.env*
+.git
+.aws
+.codex
+.agents
+node_modules
+.venv
+**/__pycache__

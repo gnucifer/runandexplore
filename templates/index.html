@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#294b3f">
+    <title>Run &amp; Explore · Route journal</title>
+    <link rel="icon" href="/static/miso.svg">
+    <link rel="stylesheet" href="/static/vendor/leaflet.css">
+    <link rel="stylesheet" href="/static/theme.css">
+    <script defer src="/static/vendor/leaflet.js"></script>
+    <script defer src="/static/mascot.js"></script>
+    <script type="module" src="/static/planner.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <span class="brand-icon" aria-hidden="true">⌁</span>Run <i>&amp;</i> Explore</a>
+        <a href="#saved" id="savedLink">☆ &nbsp; Saved places</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="cover">
+        <div class="cover-art" role="img" aria-label="Yuzu and Miso run past a Tokyo bathhouse on a clear January morning. Yuzu wears a plum scarf and Miso carries his yellow backpack."></div>
+        <div class="cover-copy">
+          <div class="imprint">散策手帳 &nbsp; / &nbsp; FIELD JOURNAL</div>
+          <h1>
+            Route planner<span>.</span>
+          </h1>
+          <p>Plan a run, collect little discoveries, and finish with a bath.</p>
+        </div>
+      </section>
+      <div class="desk">
+        <aside class="paper">
+          <div class="title-row">
+            <div>
+              <p class="kicker">旅程 &nbsp; ITINERARY</p>
+              <h2>Your journey</h2>
+            </div>
+            <button id="mascot" aria-label="Say hello to Miso the trail cat">
+              <img src="/static/miso.svg" alt="">
+            </button>
+          </div>
+          <fieldset id="editor">
+            <div class="endpoints">
+              {% for id,label,icon in [('start','Starting point','A'),('end','Destination','B')] %}
+                <div class="endpoint">
+                  <label for="{{ id }}">
+                    <span class="letter {{ id }}">{{ icon }}</span>{{ label }}
+                  </label>
+                  <div class="searchbox">
+                    <input id="{{ id }}"
+                           value="{{ address if id=='start' else '' }}"
+                           placeholder="{{ 'Address or coordinates' if id=='start' else 'Where to?' }}"
+                           maxlength="180">
+                    <button data-search="{{ id }}" aria-label="Search {{ label }}">⌕</button>
+                  </div>
+                  <div class="tools">
+                    <button data-pick="{{ id }}">⌖ Map</button>
+                    <button data-locate="{{ id }}">◎ Locate</button>
+                    <button data-save="{{ id }}">☆ Save</button>
+                  </div>
+                  <div id="{{ id }}Matches"></div>
+                </div>
+              {% endfor %}
+            </div>
+            <button id="reverse" class="linkbtn">⇅ &nbsp; Reverse endpoints</button>
+            <label class="field">
+              Route style<select id="profile">
+              {% for p in profiles %}
+                <option>{{ p }}</option>
+              {% endfor %}
+              </select>
+            </label>
+            <details>
+              <summary>Pace &amp; route options</summary>
+              <div class="pair">
+                <label>
+                  Run min/km<input id="run" type="number" step=".1" value="{{ run }}" min="1" max="40">
+                </label>
+                <label>
+                  Walk min/km<input id="walk" type="number" step=".1" value="{{ walk }}" min="1" max="60">
+                </label>
+              </div>
+              <label>
+                <input id="alts" type="checkbox">
+                Look for an alternative route
+              </label>
+            </details>
+            <button id="plan" class="btn primary">
+              Plan route <span>→</span>
+            </button>
+            <details id="saved">
+              <summary>Saved places</summary>
+              <div id="savedList"></div>
+            </details>
+          </fieldset>
+        </aside>
+        <section class="map-paper">
+          <div class="map-title">
+            <h2>Exploration map</h2>
+            <label id="corridorLabel" hidden>
+              <input type="checkbox" id="overlay">Corridor
+            </label>
+            <button id="fit" class="fit">⛶ &nbsp; Fit route</button>
+          </div>
+          <div id="map"
+               aria-label="Interactive route map"
+               data-tiles="{{ tiles }}"
+               data-credit="{{ credit }}"></div>
+          <div class="legend">
+            <span>━ &nbsp; Original</span>
+            <span>┅ &nbsp; With stops</span>
+            <span>··· &nbsp; Walk</span>
+          </div>
+        </section>
+      </div>
+      <p role="status" id="status">Choose your starting point and destination to begin.</p>
+      <section id="journey" hidden>
+        <div class="paper">
+          <p class="kicker">道順 &nbsp; ROUTE NOTES</p>
+          <h2>Your itinerary</h2>
+          <div id="comparison"></div>
+          <div id="alternatives"></div>
+          <div class="actions">
+            <button id="export">Download GPX</button>
+            <button id="reset">Reset stops</button>
+          </div>
+          <details>
+            <summary>Walking directions &amp; navigation</summary>
+            <div id="directions"></div>
+          </details>
+        </div>
+        <div class="paper">
+          <p class="kicker">寄り道 &nbsp; DISCOVERY</p>
+          <h2>Along the way</h2>
+          <div class="pair">
+            <label>
+              Discovery preset<select id="preset">
+              {% for p in presets %}
+                <option>{{ p }}</option>
+              {% endfor %}
+              </select>
+            </label>
+            <label>
+              Corridor each side<select id="width">
+              {% for n in [100,250,300,500,1000] %}
+                <option value="{{ n }}" {{ 'selected' if n==corridor }}>{{ n }} m</option>
+              {% endfor %}
+              </select>
+            </label>
+          </div>
+          <details>
+            <summary>Categories &amp; search area</summary>
+            <div class="checks">
+              {% for c in categories %}
+                <label>
+                  <input type="checkbox" name="category" value="{{ c }}">{{ c }}
+                </label>
+              {% endfor %}
+            </div>
+            <label>
+              Name contains<input id="term" maxlength="40">
+            </label>
+            <label>
+              Bath radius in metres<input type="number" min="100" max="3000" id="radius" value="{{ radius }}">
+            </label>
+          </details>
+          <button id="discover" class="btn primary">
+            Find places &amp; baths <span>⌕</span>
+          </button>
+          <p id="coverage"></p>
+          <div id="results" hidden>
+            <label>
+              Filter retrieved places by name or category<input id="filter" type="search">
+            </label>
+            <label>
+              Sort places<select id="sort">
+              <option value="along">Along route</option>
+              <option value="offset">Closest to route</option>
+              <option value="dest">Closest to destination</option>
+              </select>
+            </label>
+            <div id="places"></div>
+            <h3>Bathing stops</h3>
+            <p>Traditional baths typically involve nudity and separate facilities. Check visitor access, swimwear and private use with the venue.</p>
+            <label>
+              Prefer facilities<select id="preference">
+              <option>Nearest first</option>
+              <option>Running station</option>
+              <option>Showers</option>
+              <option>Traditional bath</option>
+              <option>Private bath</option>
+              <option>No fee</option>
+              </select>
+            </label>
+            <div id="baths"></div>
+          </div>
+        </div>
+        <div class="paper">
+          <p class="kicker">立寄り &nbsp; WAYPOINTS</p>
+          <h2>Collected stops</h2>
+          <div id="stops"></div>
+          <details>
+            <summary>Suggest a discovery within a detour budget</summary>
+            <label>
+              Additional distance<select id="budget">
+              <option value="0.5">500 m</option>
+              <option value="1">1 km</option>
+              <option value="2">2 km</option>
+              <option value="percent">20% of original distance</option>
+              <option value="custom">Custom</option>
+              </select>
+            </label>
+            <label id="customLabel" hidden>
+              Custom kilometres<input id="customBudget" type="number" min="0" max="35" step=".1" value="1">
+            </label>
+            <button id="suggest">Check one suggested stop</button>
+            <div id="suggestion"></div>
+          </details>
+          <div class="actions">
+            <button id="order">Order along route</button>
+            <button id="recalc" class="btn primary">Recalculate</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      Run &amp; Explore &nbsp; ✿ &nbsp; Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+    </footer>
+    <script id="preset-data" type="application/json">{{ presets|tojson }}</script>
+  </body>
+</html>

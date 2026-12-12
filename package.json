@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i ./assets/theme.css -o ./static/theme.css --minify && cp node_modules/leaflet/dist/leaflet.js node_modules/leaflet/dist/leaflet.css static/vendor/ && cp node_modules/leaflet/LICENSE static/vendor/leaflet-LICENSE"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17",
+    "daisyui": "4.12.24",
+    "leaflet": "1.9.4"
+  }
+}
