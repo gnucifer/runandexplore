@@ -126,6 +126,7 @@ Provide Dockerfile, compose.yaml, .env.example, README, production Gunicorn conf
 Suggested configuration variables:
 
 ```text
+SUITE_NAME
 DEFAULT_START_ADDRESS
 VALHALLA_BASE_URL
 OVERPASS_BASE_URL

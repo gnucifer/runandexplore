@@ -7,6 +7,6 @@ if [[ ! -e .env ]]; then
     echo "Created .env from the example. Edit your local settings there."
 fi
 
-echo "Starting Run & Explore. First start downloads and imports the regional snapshot."
+echo "Starting the route planner. First start downloads and imports the regional snapshot."
 echo "Follow import progress with: docker compose logs -f overpass"
 docker compose up --build --detach --wait

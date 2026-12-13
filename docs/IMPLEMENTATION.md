@@ -11,6 +11,8 @@ Use one synchronous Flask process, transient browser journey state and a bounded
 
 ## Implemented decisions
 
+- The header displays the configurable `SUITE_NAME`. The app and its GPX exports use Run & Explore.
+
 - The Leaflet map, endpoint editor, comparison and bath evidence panels share paper, forest, matcha, lavender and sakura tokens. The local SVG cover shows a dry January morning in Tokyo. Miso runs with his yellow backpack beside Yuzu, a light tan tabby in a plum scarf. On narrow phones the streetscape sits below the title so both companions stay visible. The mascot reacts to taps and completed routes, with a reduced-motion override.
 - The web layer validates JSON and requires a same-origin custom request header. Routing, geometry, provider transport and tag matching live in separate Python modules. Browser modules manage map rendering and journey edits. Only manually saved places persist in the browser.
 - A discovery operation attempts at most one corridor query and one destination query, each capped at 160 candidates plus a truncation sentinel. The bath query uses a bounding box and filters its corners by destination distance locally, with a circular provider query near poles or the antimeridian. Sparse query geometry carries a 46 m allowance. Final inclusion and route position use the original segments in local metric coordinates. Dense markers cluster in screen space. While discovery runs, the search button displays progress and blocks repeat submissions. The map can still be panned and zoomed, and search failures appear beside the button.

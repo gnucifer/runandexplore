@@ -19,6 +19,7 @@ def index():
         presets=discovery.PRESETS,
         categories=discovery.TAGS,
         profiles=routing.PRESETS,
+        suite_name=env("SUITE_NAME", "").strip() or "Tatianas and Davids's Japan Adventure",
         address=env("DEFAULT_START_ADDRESS", ""),
         corridor=int(env("DEFAULT_CORRIDOR_METRES", 300)),
         radius=int(env("DEFAULT_BATH_SEARCH_RADIUS_METRES", 1000)),

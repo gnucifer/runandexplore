@@ -20,7 +20,7 @@ For subsequent deployments, run:
 
 This fast-forwards the current Git branch from its configured upstream, then runs the same setup. Compose rebuilds the journal image and recreates changed services. The Overpass image is pinned by digest and the completed database survives container recreation. Keep using the same checkout directory or set a stable `COMPOSE_PROJECT_NAME`. Avoid `docker compose down -v`, which removes the snapshot.
 
-Set `VALHALLA_BASE_URL` to a permitted routing endpoint and `PROVIDER_ID` to an identifying application name and operator contact in `.env`. Put your accommodation address in `DEFAULT_START_ADDRESS` locally. Rerun `./setup.sh` after changing environment settings. Check the journal with `curl --fail http://127.0.0.1:8000/health`. Forward the authenticated HTTPS reverse proxy to that loopback address, serving the app at the root URL path. Keep coordinates and request bodies out of proxy logs.
+Set `VALHALLA_BASE_URL` to a permitted routing endpoint and `PROVIDER_ID` to an identifying application name and operator contact in `.env`. Set `SUITE_NAME` in `.env` to customise the shared suite title above the planner. Put your accommodation address in `DEFAULT_START_ADDRESS` locally. Rerun `./setup.sh` after changing environment settings. Check the journal with `curl --fail http://127.0.0.1:8000/health`. Forward the authenticated HTTPS reverse proxy to that loopback address, serving the app at the root URL path. Keep coordinates and request bodies out of proxy logs.
 
 ### Snapshot coverage and refresh
 

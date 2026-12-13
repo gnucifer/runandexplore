@@ -28,6 +28,7 @@ def main():
         tempfile.TemporaryDirectory() as tmp,
         patch.dict(
             os.environ,
+            SUITE_NAME="Tokyo & 京都",
             VALHALLA_BASE_URL="https://route.test",
             TILE_URL="/static/miso.svg?tile={x}-{y}-{z}",
         ),
@@ -68,6 +69,8 @@ def main():
                 wait.until(lambda _: text in get("status").text)
 
             browser.get("http://127.0.0.1:" + str(server.server_port))
+            assert browser.title == "Run & Explore · Tokyo & 京都"
+            assert get("suiteName").text == "Tokyo & 京都"
             for w, h in [(1280, 920), (390, 844)]:
                 browser.execute_cdp_cmd(
                     "Emulation.setDeviceMetricsOverride",
@@ -152,7 +155,8 @@ def main():
             click("export")
             gpx = Path(tmp) / "run-and-explore.gpx"
             wait.until(lambda _: gpx.exists())
-            root = ElementTree.parse(gpx)
+            root = ElementTree.parse(gpx).getroot()
+            assert root.get("creator") == root.findtext(".//{*}trk/{*}name") == "Run & Explore"
             assert len(root.findall(".//{*}trkpt")) == 4
             assert [n.text for n in root.findall(".//{*}wpt/{*}name")] == [
                 "Hill shrine",

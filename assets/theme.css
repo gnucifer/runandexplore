@@ -64,6 +64,7 @@ header {
   letter-spacing: -0.7px;
 }
 .brand-icon {
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   width: 34px;
@@ -481,9 +482,15 @@ footer {
     width: 94%;
   }
   .bar {
-    height: 52px;
+    min-height: 52px;
+    height: auto;
+    padding-block: 5px;
+  }
+  #savedLink {
+    white-space: nowrap;
   }
   .brand {
+    line-height: 1.05;
     font-size: 21px;
   }
   .cover {

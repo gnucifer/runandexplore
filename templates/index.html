@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#294b3f">
-    <title>Run &amp; Explore · Route journal</title>
+    <title>Run &amp; Explore · {{ suite_name }}</title>
     <link rel="icon" href="/static/miso.svg">
     <link rel="stylesheet" href="/static/vendor/leaflet.css">
     <link rel="stylesheet" href="/static/theme.css">
@@ -16,7 +16,7 @@
     <header>
       <div class="wrap bar">
         <a class="brand" href="/">
-          <span class="brand-icon" aria-hidden="true">⌁</span>Run <i>&amp;</i> Explore</a>
+          <span class="brand-icon" aria-hidden="true">⌁</span><span id="suiteName">{{ suite_name }}</span></a>
         <a href="#saved" id="savedLink">☆ &nbsp; Saved places</a>
       </div>
     </header>
@@ -24,7 +24,7 @@
       <section class="cover">
         <div class="cover-art" role="img" aria-label="Yuzu and Miso run past a Tokyo bathhouse on a clear January morning. Yuzu wears a plum scarf and Miso carries his yellow backpack."></div>
         <div class="cover-copy">
-          <div class="imprint">散策手帳 &nbsp; / &nbsp; FIELD JOURNAL</div>
+          <div class="imprint">散策手帳 &nbsp; / &nbsp; Run &amp; Explore</div>
           <h1>
             Route planner<span>.</span>
           </h1>

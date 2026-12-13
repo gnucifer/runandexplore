@@ -564,7 +564,8 @@ $("export").onclick = () => {
   const ns = "http://www.topografix.com/GPX/1/1",
     doc = document.implementation.createDocument(ns, "gpx");
   const root = doc.documentElement;
-  root.setAttribute("creator", "Run & Explore");
+  const appName = "Run & Explore";
+  root.setAttribute("creator", appName);
   root.setAttribute("version", "1.1");
   function add(parent, tag, text) {
     const n = doc.createElementNS(ns, tag);
@@ -585,7 +586,7 @@ $("export").onclick = () => {
   );
   for (const p of appliedStops) add(pt(root, "wpt", p.point), "name", p.name);
   const trk = add(root, "trk");
-  add(trk, "name", "Run & Explore");
+  add(trk, "name", appName);
   const seg = add(trk, "trkseg");
   for (const p of (modified || base).line) pt(seg, "trkpt", p);
   const url = URL.createObjectURL(
