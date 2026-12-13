@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="740" height="210" viewBox="0 0 740 210">
-  <title>Miso and Yuzu on a January morning run in Tokyo</title>
+  <title>Tatiana and David on a January morning run in Tokyo</title>
   <defs>
     <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
       <stop stop-color="#bcd4d7"/><stop offset="1" stop-color="#fae9c9"/>
@@ -14,21 +14,6 @@
     </g>
     <g id="tree" fill="none" stroke="#8a8174" stroke-linecap="round">
       <path d="M0 0q1-23-1-39l2-19m-2 30-12-10-6-12m8 13-9-3m20 1 11-11 4-10m-3 13 9-5m-22 8-7-10-2-9" stroke-width="2.8"/>
-    </g>
-    <!-- Both cats use the same soft silhouette as the journal's trail companion. -->
-    <g id="runner" stroke="#55463d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M22 62q-12 6-16-3-3-6-6-2-3 4 3 12 8 9 23 3" fill="var(--fur,#ffe8c8)"/>
-      <path d="M26 56q-5 7-5 14l-11-3q-7 0-5 6l14 7q8 3 14-10m14-3 9 6 13-5q6-2 8 3 1 4-5 7l-14 7q-4 1-8-2L36 74" fill="var(--fur,#ffe8c8)"/>
-      <path d="M20 43q-2-9 4-21l1-15q0-5 5-2l12 9q8-2 17 0l11-7q5-3 5 3l-1 16q10 18 2 28-5 7-17 8-1 12-15 14-21 2-26-10-3-9 2-23z" fill="var(--fur,#ffe8c8)"/>
-      <path d="m29 11 7 6-8 4zm34 8 8-7-1 10z" fill="#e7ae9a" stroke="none"/>
-      <path d="M49 15l1 5m5-5v4" stroke="var(--stripe,#cb976f)" stroke-width="3.6"/>
-      <path d="M24 50q18 12 42 5l-4 7q-21 7-41-6z" fill="var(--scarf,#92ad92)"/>
-      <path d="M24 54q-10 5-17 1l4 7q9 3 16-4" fill="var(--scarf,#92ad92)"/>
-      <ellipse cx="46" cy="33" rx="2.4" ry="3" fill="#513f36" stroke="none"/>
-      <ellipse cx="68" cy="32" rx="2.3" ry="3" fill="#513f36" stroke="none"/>
-      <path d="M54 38q3 3 5-1m-2 2q-1 5-5 3m5-3q3 4 6 1" fill="none" stroke-width="1.5"/>
-      <path d="m38 39 5 1m27-2 4-1" stroke="#e5a398" stroke-width="3.7"/>
-      <path d="M48 59q4 5 12 1l6-5q4-3 6 1 2 5-5 11-10 9-18 4" fill="var(--fur,#ffe8c8)"/>
     </g>
   </defs>
 
@@ -64,23 +49,48 @@
   <use href="#tree" x="203" y="152"/><use href="#tree" x="451" y="150"/><use href="#tree" x="722" y="149"/>
   <g fill="#cab9a2"><ellipse cx="528" cy="186" rx="43" ry="4"/><ellipse cx="644" cy="192" rx="46" ry="4"/></g>
 
-  <!-- Yuzu, light tan tabby with a plum scarf and a little knotted ear ribbon. -->
-  <g transform="translate(489 94) rotate(-8 44 42)" style="--fur:#efd7b8;--stripe:#c49d79;--scarf:#b399ad">
-    <use href="#runner"/>
-    <!-- A tiny crescent clasp echoes the pendant in her portrait. -->
-    <path d="M32 62a4.5 4.5 0 1 1 7 0 3.6 3.6 0 1 0-7 0z"
-          fill="#ffdf92" stroke="#766047" stroke-width=".7" stroke-linejoin="round"/>
-    <path d="M31 13q-13-13-14-4-1 5 11 7-4 7 2 7 5 0 5-8z" fill="#c995ae" stroke="#685563" stroke-width="2"/>
-    <circle cx="30" cy="15" r="2.6" fill="#f6dbac"/>
-  </g>
-  <!-- Miso, a stride ahead, with his yellow flap-top running pack. -->
-  <g transform="translate(598 97) rotate(5 42 43)">
-    <use href="#runner"/>
-    <g stroke="#68523c" stroke-width="2.4" stroke-linejoin="round">
-      <path d="M20 39q8 0 10 11l-2 15" fill="none" stroke-width="4"/>
-      <path d="M8 40q1-5 8-5l7 1q7 2 5 13l-3 15q-2 6-10 5l-10-3q-5-2-2-11z" fill="#efb938"/>
-      <path d="M8 39q11-4 20 4l-2 9q-10 2-21-5z" fill="#ffda59"/>
-      <path d="m14 49 5 1-1 5-5-1z" fill="#f8efd4" stroke-width="1.2"/>
+  <g stroke="#59483f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- David, a Nordic red squirrel catching up with a long, low stride. -->
+    <g transform="translate(462 100)">
+      <!-- A single sweep of russet fur makes the raised tail legible at small sizes. -->
+      <path d="M56 59C26 74 9 56 10 34 10 19 5 15 0 17 2 6 13 3 21 7L18 2C35 1 47 15 45 30c-1 10-10 15-7 22 2 5 11 4 18 2z" fill="#b67353"/>
+      <path d="M29 52C16 44 26 25 15 17c13 3 16 15 12 25" fill="none" stroke="#d99a72" stroke-width="4"/>
+      <path d="M55 58q-6 10-14 11l-11-3q-6 0-5 5 1 4 16 7 11 2 24-13m4-2 13 16 12-4q8-1 8 3 0 5-18 10-5 2-9-3L59 70" fill="#aa6d50"/>
+      <path d="M45 51q8-11 17-17-1-12 5-18l-1-10 4 4 1-8q8 7 8 13l9-1 4-9 2 4 4-5q2 9-1 16 7 6 7 14l7 3q5 3 0 9-6 7-20 8-7 15-20 18-21 6-29-4-4-8 3-17z" fill="#c58760"/>
+      <path d="M108 38q-11 1-15-2-8-4-13 3-3 5-2 11l-13 13q-4 5-12 7 21 2 33-14l5-6q15-1 20-9z" fill="#fff1d7" stroke="none"/>
+      <ellipse cx="92" cy="31" rx="2.8" ry="3.3" fill="#473a34" stroke="none"/>
+      <circle cx="92.8" cy="30" r=".8" fill="#fff4e6" stroke="none"/>
+      <path d="M106 36q5-1 6 2l-3 3z" fill="#59483f"/>
+      <path d="M99 43q3 3 6 0" fill="none" stroke-width="1.5"/>
+      <path d="m85 38 4 1" stroke="#e1a18a" stroke-width="3"/>
+      <path d="M62 40q10 8 24 9l-5 6q-12-1-22-9z" fill="#76949a"/>
+      <path d="M69 56q8 3 17-4 4-4 7-1 3 4-6 10-11 8-18 3" fill="#c58760"/>
+      <g transform="rotate(15 53 47)">
+        <rect x="41" y="33" width="23" height="31" rx="7" fill="#edb943"/>
+        <path d="M42 37q9-7 21 0l1 7q-10 4-23 0z" fill="#ffdb6b"/>
+        <path d="M51 44h5v5h-5z" fill="#f3ead1" stroke-width="1.3"/>
+      </g>
+    </g>
+    <!-- Tatiana, a highland vizcacha in mid-hop, ears swept back. -->
+    <g transform="translate(576 94)">
+      <g transform="translate(11 10) scale(.85)">
+        <path d="M40 69C24 79 5 71 7 53 8 47 3 43 2 37c-2-11 7-16 13-9 7 7-1 16 1 25 1 9 9 10 21 6z" fill="#a68873"/>
+        <path d="M7 31q7 1 6 10" fill="none" stroke="#ccb194" stroke-width="3"/>
+      </g>
+      <!-- The far hind paw trails the haunch; the nearer foot swings forward. -->
+      <path d="M56 70q-7 12-17 16-6 2-17-1-6-2-5-5 1-3 6-2l10 1 11-12z" fill="#c29f80"/>
+      <path d="M37 60q2-14 18-21 2-12 12-17C55 16 45 4 48 0c4-5 18 2 30 18-7-15-9-24-5-26 6-4 14 9 17 26 10 3 15 11 15 18 0 4 5 5 5 10 0 8-11 13-23 13-4 12-14 21-28 22-16 2-27-5-22-21z" fill="#d3b18e"/>
+      <path d="M54 3q10 6 18 16M77-2q5 7 8 19" fill="none" stroke="#d9a89a" stroke-width="3.6"/>
+      <path d="M84 44q4-6 10-5l11 1q5 2 3 7-3 8-18 9-11 1-13-5-1-4 7-7z" fill="#fff1d7" stroke="none"/>
+      <ellipse cx="89" cy="33" rx="3.1" ry="3.6" fill="#493b35" stroke="none"/>
+      <circle cx="90" cy="32" r="1" fill="#fff4e6" stroke="none"/>
+      <path d="M104 39q5-1 6 2l-3 3q-2 0-3-5z" fill="#77594e" stroke="none"/>
+      <path d="M96 48q4 2 7-1" fill="none" stroke-width="1.5"/>
+      <path d="m80 42 4 1" stroke="#dba699" stroke-width="3"/>
+      <path d="M55 42Q38 44 29 36l1 8-6 2q12 11 28 5" fill="#b1889b"/>
+      <path d="M55 38q9 12 28 17l-5 6q-18-4-27-15z" fill="#956d83"/>
+      <path d="M44 60q10-9 18 0 6 8-2 17l16 2q6 1 5 5-1 4-10 3l-17-2q-8-1-11-6" fill="#d3b18e"/>
+      <path d="M70 58q2 5 7 6l7-3q4-1 5 2 1 4-8 7-8 2-13-5" fill="#d3b18e"/>
     </g>
   </g>
   <g fill="none" stroke="#b79d83" stroke-width="1.8" stroke-linecap="round">

@@ -48,6 +48,8 @@ The underlying map must remain clear, legible and practical. Decorative elements
 
 ## Animated mascot
 
+The “Your journey” bar always uses the original Miso cat. Cover illustrations have their own characters and artwork.
+
 Introduce an original, exceptionally cute and slightly silly animal mascot, preferably a small, round cat that acts as a little travelling and running companion.
 
 The mascot should occasionally appear to have a life of its own within the application, with a recognisable personality and a consistent visual appearance.
