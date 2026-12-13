@@ -584,3 +584,17 @@ footer {
     mask-image: linear-gradient(to bottom, transparent, #000 23%);
   }
 }
+
+#pickBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 12px;
+  background: #e6eedf;
+  color: #355040;
+}
+#pickBar[hidden] { display: none; }
+#map.picking { cursor: crosshair; }
+#map.picking .leaflet-marker-icon { pointer-events: none; }
+.tools [data-pick] { font-weight: 700; }

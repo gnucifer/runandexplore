@@ -2,6 +2,7 @@
 
 - [x] Establish a paper-and-ink travel journal, shared palette, map and backpack cat.
 - [x] Route between searched, saved, located or map-picked endpoints. Decode legs and compare paces.
+- [x] Give each endpoint an explicit map picker with an on-map prompt, cancellation and a return to the selected field’s controls. Picking uses local coordinates.
 - [x] Search the original corridor and destination separately. Surface coverage and bath evidence.
 - [x] Select and reorder stops, compare with the baseline, export and follow an itinerary.
 - [x] Verify a mocked journey, mobile layout and deployment. Record limitations.

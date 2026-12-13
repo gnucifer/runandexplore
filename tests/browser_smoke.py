@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from selenium import webdriver
+from selenium.webdriver import ActionChains
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
 from test_journey import app, overpass, providers, router
@@ -88,6 +89,21 @@ def main():
                 )
                 == "none"
             )
+            for id, offset in [("start", -35), ("end", 35)]:
+                picker = browser.find_element("css selector", f'[data-pick="{id}"]')
+                picker.click()
+                assert get("pickBar").is_displayed()
+                ActionChains(browser).move_to_element_with_offset(get("map"), offset, 0).click().perform()
+                assert "," in get(id).get_attribute("value")
+                assert not get("pickBar").is_displayed()
+            chosen_end = get("end").get_attribute("value")
+            picker.click()
+            click("cancelPick")
+            assert chosen_end == get("end").get_attribute("value")
+            click("plan")
+            status("Route planned")
+            get("start").clear()
+            get("end").clear()
             get("start").send_keys("35,139")
             get("end").send_keys("35,139.02")
             click("plan")

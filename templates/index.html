@@ -57,7 +57,7 @@
                     <button data-search="{{ id }}" aria-label="Search {{ label }}">⌕</button>
                   </div>
                   <div class="tools">
-                    <button data-pick="{{ id }}">⌖ Map</button>
+                    <button data-pick="{{ id }}" aria-label="Pick {{ label|lower }} on map" aria-pressed="false" aria-controls="map">⌖ Pick on map</button>
                     <button data-locate="{{ id }}">◎ Locate</button>
                     <button data-save="{{ id }}">☆ Save</button>
                   </div>
@@ -104,6 +104,10 @@
               <input type="checkbox" id="overlay">Corridor
             </label>
             <button id="fit" class="fit">⛶ &nbsp; Fit route</button>
+          </div>
+          <div id="pickBar" hidden>
+            <strong id="pickHint"></strong>
+            <button type="button" class="fit" id="cancelPick">Cancel</button>
           </div>
           <div id="map"
                aria-label="Interactive route map"

@@ -24,6 +24,7 @@ async function api(path, body) {
 let busy = false;
 async function task(message, action, { allowMap = false } = {}) {
   if (busy) return;
+  setPicker(null);
   busy = true;
   const regions = [$("editor"), $("journey")];
   if (!allowMap) regions.push($("map"));
@@ -80,7 +81,7 @@ function setEnd(id, item) {
   endpoints[id] = item;
   $(id).value = item.name;
   $(id + "Matches").replaceChildren();
-  picking = null;
+  setPicker(null);
   markBase();
   draw();
   map.setView(item.point, 15);
@@ -130,16 +131,46 @@ for (const id of ["start", "end"]) {
   };
 }
 document.querySelectorAll("[data-search]").forEach((b) => (b.onclick = () => search(b.dataset.search)));
-document.querySelectorAll("[data-pick]").forEach(
-  (b) =>
-    (b.onclick = () => {
-      picking = b.dataset.pick;
-      say("Tap the map to set your " + picking + " point.");
-      $("map").scrollIntoView({ block: "center" });
-    }),
-);
+const pickButtons = document.querySelectorAll("[data-pick]");
+function setPicker(id) {
+  picking = id;
+  $("pickBar").hidden = !id;
+  $("map").classList.toggle("picking", Boolean(id));
+  for (const b of pickButtons) b.setAttribute("aria-pressed", String(b.dataset.pick === id));
+}
+function cancelPick() {
+  const trigger = document.querySelector(`[data-pick="${picking}"]`);
+  setPicker(null);
+  trigger.focus();
+  say("Map selection cancelled.");
+}
+for (const b of pickButtons) {
+  b.onclick = () => {
+    if (picking === b.dataset.pick) return cancelPick();
+    setPicker(b.dataset.pick);
+    const hint = "Tap the map to set your " + (picking === "start" ? "starting point." : "destination.");
+    $("pickHint").textContent = hint;
+    say(hint);
+    map.closePopup();
+    $("map").focus({ preventScroll: true });
+    $("map").scrollIntoView({ block: "center" });
+  };
+}
+$("cancelPick").onclick = cancelPick;
+document.addEventListener("keydown", (e) => {
+  if (picking && e.key === "Escape") cancelPick();
+});
+document.addEventListener("focusin", (e) => {
+  if (picking && !e.target.closest(".map-paper, [data-pick]")) setPicker(null);
+});
 map.on("click", (e) => {
-  if (picking && !busy) setEnd(picking, geoItem([e.latlng.lat, e.latlng.lng]));
+  if (!picking || busy) return;
+  const id = picking;
+  const { lat, lng } = e.latlng.wrap();
+  setEnd(id, geoItem([lat, lng]));
+  document.querySelector(`[data-pick="${id}"]`).focus();
+  say((id === "start" ? "Starting point" : "Destination") + " selected." +
+    (base ? " Plan again to update your route." : ""));
 });
 document.querySelectorAll("[data-locate]").forEach(
   (b) =>
@@ -233,7 +264,6 @@ $("plan").onclick = () =>
     const { routes } = await requestRoute([a, b], false, $("alts").checked);
     endpoints.start = a;
     endpoints.end = b;
-    picking = null;
     acceptBase(routes[0]);
     $("alternatives").replaceChildren(
       ...(routes.length > 1
